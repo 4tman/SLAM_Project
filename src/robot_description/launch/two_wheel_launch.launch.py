@@ -90,10 +90,11 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 def generate_launch_description():
-    pkg_share = get_package_share_directory('my_two_wheel_robot')
-    xacro_file = os.path.join(pkg_share, 'urdf', 'my_two_wheel_robot.urdf.xacro')
+    pkg_share = get_package_share_directory('robot_description')
+    xacro_file = os.path.join(pkg_share, 'urdf', 'robot_description.urdf.xacro')
     rviz_config_file = os.path.join(pkg_share, 'rviz', 'urdf.rviz')
     controller_params_file = os.path.join(pkg_share, 'config', 'diff_drive_controllers.yaml')
+    bridge_config_file = os.path.join(pkg_share, 'config', 'gz_bridge.yaml')
 
     # 1) Генерируем Substitution для xacro -> urdf
     robot_description_substitution = Command(['xacro ', xacro_file])
@@ -169,6 +170,16 @@ def generate_launch_description():
         parameters=[{'use_sim_time': True}]
     )
 
+    gz_bridge_node = Node(
+    package='ros_gz_bridge',
+    executable='parameter_bridge',
+    name='gz_bridge',
+    output='screen',
+    parameters=[
+        {'config_file': bridge_config_file}
+    ]
+)
+
     # Собираем всё в LaunchDescription
     return LaunchDescription([
         rsp_node,
@@ -179,4 +190,5 @@ def generate_launch_description():
         joint_state_publisher_node, #разобраться с дифф драйв и контроллером, чтобы запускалось все одним лаунч файлом
         rviz_node,
         tf2_trans_node,
+        gz_bridge_node
     ])
